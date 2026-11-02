@@ -153,7 +153,7 @@ zombie.c is a copy of the original run.c (the version with ls) with one extra li
 
 ```bash
 cp run.c zombie.c
-sed -i '/waitpid(pid, &status, 0);/i\    sleep(20);    /* the new line */' zombie.c
+sed -i '/waitpid(pid, &status, 0);/i\    sleep(20);                              /* the new line */' zombie.c
 grep -n -B1 -A1 sleep zombie.c
 gcc -Wall -Wextra -o zombie zombie.c
 ./zombie > /dev/null &
