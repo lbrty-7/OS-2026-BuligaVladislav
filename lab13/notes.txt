@@ -1,0 +1,11 @@
+Lab 13 - notes (answers to the Observe questions)
+Buliga Vladislav, FAF-243
+Full report with screenshots: report.md / Lab13_BuligaVladislav_FAF-243.docx
+
+1. Because mix writes each letter with its own write() system call: one line of 30 letters and a newline costs 31 system calls. Between any two of them the other process, which runs at the same time on another CPU (or gets the CPU after a timer interrupt), can make its own write calls, so its letters land between ours on the console.
+
+2. The line "if (uselock) sem_down(3);" before the inner for loop that writes the letters, and the line "if (uselock) sem_up(3);" after it. Semaphore 3 starts at 1, so between these two lines only one process can be inside, and all 31 writes of one line happen without the other process writing in between.
+
+3. Because sem_up calls wakeup(s), which wakes up every process sleeping on the address s, but it adds only 1 to the value. The first woken process to take the spinlock decrements the value back to 0, and the others find 0 again. Also, between the wakeup and the moment the woken process takes the spinlock again, another process that was not sleeping can call sem_down and take the unit first. With while the process checks again and goes back to sleep; with if it would decrement the value to -1.
+
+4. It would sleep forever and block the whole system. sem_up must take the same spinlock to increase the value and call wakeup, so it would spin in acquire() forever, waiting for a lock held by a process that is asleep and that only sem_up could wake up: a deadlock. A spinlock also disables interrupts on its CPU. That is why xv6 does not allow it at all: sched() checks that the process holds no other spinlock and panics with "sched locks". The two-step sleep (sleep_prepare before release, sleep after) lets sem_down release the lock without losing a wakeup that comes in between.
